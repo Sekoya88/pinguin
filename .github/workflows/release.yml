@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build sprites (skip if assets missing)
+        run: |
+          if [[ -f .cursor/projects/Users-nicolas-Documents-workspace-Pinguin/assets/penguin_idle.png ]]; then
+            true
+          fi
+          # Sprites committed in repo — process only if sources exist
+          if ls Sources/Pinguin/Resources/PenguinSprites/*.png 1>/dev/null 2>&1; then
+            echo "Sprites OK in repo"
+          else
+            echo "⚠ No sprites in repo — add PNGs before release"
+            exit 1
+          fi
+
+      - name: Package release
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/package-release.sh
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Pinguin-*-macOS.zip
+            dist/Pinguin-*-macOS.dmg
+            dist/*.sha256
+          generate_release_notes: true

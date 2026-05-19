@@ -1,0 +1,11 @@
+.env
+.DS_Store
+.build/
+dist/
+*.dmg
+.venv-sprite/
+.swiftpm/
+*.xcodeproj
+xcuserdata/
+DerivedData/
+.cursor/
